@@ -1,0 +1,19 @@
+{
+  "app": ".venv/bin/python infra/app.py",
+  "watch": {
+    "include": ["infra/**", "src/**"],
+    "exclude": ["**/__pycache__", "tests/**"]
+  },
+  "context": {
+    "paymentMethodName": "CoDi",
+    "pushEnabled": "false",
+    "qrExpirationSeconds": 600,
+    "pushExpirationSeconds": 600,
+    "cancelAfterMinutes": 0,
+    "extensionOrderMaxAgeMinutes": 60,
+    "orderMaxAgeDays": 7,
+    "shopifyApiVersion": "2026-10",
+    "@aws-cdk/aws-apigateway:disableCloudWatchRole": true,
+    "@aws-cdk/core:target-partitions": ["aws"]
+  }
+}

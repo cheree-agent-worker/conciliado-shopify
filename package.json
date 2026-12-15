@@ -1,0 +1,13 @@
+{
+  "name": "conciliado-shopify",
+  "private": true,
+  "license": "UNLICENSED",
+  "workspaces": ["extensions/*"],
+  "scripts": {
+    "shopify": "shopify",
+    "dev": "shopify app dev",
+    "deploy:extension": "shopify app deploy",
+    "synth": "npx aws-cdk@2 synth",
+    "deploy:aws": "npx aws-cdk@2 deploy"
+  }
+}

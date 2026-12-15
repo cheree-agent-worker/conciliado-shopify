@@ -1,0 +1,14 @@
+{
+  "name": "demo-video",
+  "private": true,
+  "type": "module",
+  "description": "Playwright scripts that record the <=3 min submission videos. Not part of the pnpm workspace.",
+  "scripts": {
+    "chamba": "node chamba.mjs",
+    "conciliado": "node conciliado.mjs",
+    "cobro-directo": "node cobro-directo.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1"
+  }
+}

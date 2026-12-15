@@ -1,0 +1,22 @@
+api_version = "2026-10"
+
+[[extensions]]
+name = "Pago del pedido"
+handle = "pago-pedido"
+type = "ui_extension"
+
+  [[extensions.targeting]]
+  module = "./src/ThankYou.jsx"
+  target = "purchase.thank-you.block.render"
+
+  [extensions.capabilities]
+  # Needed to call our API Gateway; must be approved in the Partner/Dev Dashboard.
+  network_access = true
+  api_access = false
+
+  [extensions.settings]
+    [[extensions.settings.fields]]
+    key = "api_url"
+    type = "single_line_text_field"
+    name = "URL del API"
+    description = "Salida ApiUrl de cdk deploy, por ejemplo https://abc123.execute-api.us-east-1.amazonaws.com/prod/"

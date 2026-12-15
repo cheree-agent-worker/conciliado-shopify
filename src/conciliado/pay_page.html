@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pagar mi pedido</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"
+        integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1"
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e4e2dc;
+    --accent: #0b6e4f; --accent-ink: #ffffff; --warn: #9a5b00; --warn-bg: #fff4e0;
+    --ok-bg: #e6f4ee; --err: #a1262b; --err-bg: #fdecec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413; --card: #1e1e1c; --ink: #f1f0ec; --muted: #a3a29c; --line: #34332f;
+      --accent: #3fbf8f; --accent-ink: #0d1f18; --warn: #f0b252; --warn-bg: #33270f;
+      --ok-bg: #12301f; --err: #f08a8e; --err-bg: #3a1618;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 440px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  label { display: block; font-weight: 600; margin: 0 0 6px; font-size: .95rem; }
+  input { width: 100%; font: inherit; padding: 12px; border: 1px solid var(--line); border-radius: 10px;
+          background: var(--bg); color: var(--ink); margin-bottom: 16px; }
+  button { width: 100%; font: inherit; font-weight: 600; padding: 13px; border: 0; border-radius: 10px;
+           background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  button:disabled { opacity: .6; cursor: progress; }
+  .amount { font-size: 2.2rem; font-weight: 700; letter-spacing: -.02em; margin: 4px 0 0; }
+  .meta { color: var(--muted); margin: 0 0 16px; }
+  .qr { display: flex; justify-content: center; padding: 12px; background: #fff; border-radius: 12px; margin: 8px 0 12px; }
+  .qr svg { width: 100%; max-width: 260px; height: auto; }
+  .countdown { text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); margin: 0 0 16px; }
+  ol { padding-left: 20px; margin: 0 0 16px; }
+  .banner { border-radius: 10px; padding: 14px; margin: 0 0 16px; }
+  .banner.ok { background: var(--ok-bg); }
+  .banner.warn { background: var(--warn-bg); color: var(--warn); }
+  .banner.err { background: var(--err-bg); color: var(--err); }
+  .banner strong { display: block; font-size: 1.15rem; }
+  .hidden { display: none; }
+  .divider { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+  .fine { color: var(--muted); font-size: .85rem; margin-top: 20px; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pagar mi pedido</h1>
+  <p class="sub" id="subtitle">Paga con CoDi desde la app de tu banco, sin tarjeta.</p>
+
+  <section class="card" id="lookup">
+    <form id="lookup-form">
+      <label for="order">Número de pedido</label>
+      <input id="order" name="order" inputmode="numeric" autocomplete="off" placeholder="1042" required>
+      <label for="email">Correo con el que compraste</label>
+      <input id="email" name="email" type="email" autocomplete="email" required>
+      <div id="lookup-error" class="banner err hidden" role="alert"></div>
+      <button type="submit" id="lookup-btn">Ver mi cobro</button>
+    </form>
+  </section>
+
+  <section class="card hidden" id="charge" aria-live="polite">
+    <p class="meta" id="shop-order"></p>
+    <p class="amount" id="amount"></p>
+    <div id="state-banner" class="banner hidden" role="status"></div>
+    <div id="pending">
+      <div class="qr" id="qr" role="img" aria-label="Código QR de cobro CoDi"></div>
+      <p class="countdown" id="countdown"></p>
+      <ol>
+        <li>Abre la app de tu banco.</li>
+        <li>Busca la opción CoDi o "Pagar con QR".</li>
+        <li>Escanea el código y confirma el pago.</li>
+      </ol>
+      <p class="meta" id="push-sent" hidden>Te enviamos el cobro a tu app bancaria. Ábrela y acéptalo.</p>
+    </div>
+    <div id="push" class="hidden">
+      <hr class="divider">
+      <form id="push-form">
+        <label for="phone">¿Estás en tu celular? Recibe el cobro en tu app bancaria</label>
+        <input id="phone" name="phone" inputmode="numeric" autocomplete="tel-national" placeholder="10 dígitos" maxlength="14">
+        <button type="submit" class="secondary" id="push-btn">Enviar cobro a mi app bancaria</button>
+      </form>
+    </div>
+    <button type="button" id="retry" class="hidden">Generar un cobro nuevo</button>
+  </section>
+
+  <p class="fine">El pago se confirma solo cuando tu banco lo liquida. Esta página se actualiza sola.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  // offset = server time - device time (from serverNow), so the countdown ignores a wrong device clock.
+  var state = { token: null, view: null, poll: null, tick: null, creds: null, offset: 0 };
+
+  var params = new URLSearchParams(location.search);
+  if (params.get('pedido')) $('order').value = params.get('pedido').replace(/^#/, '');
+
+  function show(el, on) { el.classList.toggle('hidden', !on); }
+
+  function api(path, opts) {
+    return fetch(path, opts).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        if (!res.ok) { var e = new Error(body.message || 'Ocurrió un error. Intenta de nuevo.'); e.code = body.code; throw e; }
+        return body;
+      });
+    });
+  }
+
+  function createCharge(extra) {
+    var body = Object.assign({ orderNumber: state.creds.order, email: state.creds.email, method: 'qr' }, extra || {});
+    return api('charges', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  }
+
+  function renderQr(text) {
+    var qr = qrcode(0, 'M');
+    qr.addData(text, 'Byte');
+    qr.make();
+    $('qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  }
+
+  function banner(kind, title, text) {
+    var b = $('state-banner');
+    b.className = 'banner ' + kind;
+    b.innerHTML = '';
+    var s = document.createElement('strong'); s.textContent = title; b.appendChild(s);
+    if (text) { var p = document.createElement('span'); p.textContent = text; b.appendChild(p); }
+  }
+
+  function countdown() {
+    var v = state.view;
+    if (!v || v.status !== 'PENDING') return;
+    var left = Math.max(0, v.expiresAt - (Math.floor(Date.now() / 1000) + state.offset));
+    var m = Math.floor(left / 60), s = left % 60;
+    $('countdown').textContent = left > 0
+      ? 'El cobro vence en ' + m + ':' + (s < 10 ? '0' : '') + s
+      : 'El cobro venció.';
+    if (left === 0) render(Object.assign({}, v, { status: 'EXPIRED' }));
+  }
+
+  function render(v) {
+    if (typeof v.serverNow === 'number') state.offset = v.serverNow - Math.floor(Date.now() / 1000);
+    state.view = v;
+    state.token = v.statusToken;
+    show($('lookup'), false);
+    show($('charge'), true);
+    $('subtitle').textContent = v.shopName ? 'Pedido en ' + v.shopName : $('subtitle').textContent;
+    $('shop-order').textContent = (v.orderName ? 'Pedido ' + v.orderName : '');
+    $('amount').textContent = v.amountLabel || '';
+    var pending = v.status === 'PENDING';
+    show($('pending'), pending);
+    show($('push'), pending && v.pushAvailable);
+    show($('retry'), v.status === 'EXPIRED' && !!state.creds);
+    show($('state-banner'), !pending);
+    if (pending) {
+      if (v.method === 'qr' && v.qrString) { show($('qr'), true); renderQr(v.qrString); }
+      else { show($('qr'), false); }
+      $('push-sent').hidden = v.method !== 'push';
+      countdown();
+    }
+    if (v.status === 'PAID') banner('ok', 'Pago recibido', 'Tu banco confirmó el pago. La tienda ya lo ve en tu pedido.');
+    if (v.status === 'EXPIRED') banner('warn', 'El cobro venció', state.creds ? 'Genera uno nuevo para pagar.' : 'Vuelve a buscar tu pedido para generar un cobro nuevo.');
+    if (v.status === 'REVIEW') banner('warn', 'Pago en revisión', 'Recibimos un pago que no coincide con tu pedido. La tienda lo revisará y te contactará.');
+    if (v.status === 'CANCELLED') banner('err', 'Pedido cancelado', 'Este pedido se canceló por falta de pago.');
+    if (v.status === 'NONE') banner('warn', 'Sin cobro activo', 'Vuelve a buscar tu pedido.');
+    if (v.status === 'PAID' || v.status === 'REVIEW' || v.status === 'CANCELLED') stopPolling();
+    try { history.replaceState(null, '', '#t=' + encodeURIComponent(v.statusToken)); } catch (e) {}
+  }
+
+  function stopPolling() { clearInterval(state.poll); state.poll = null; }
+
+  function startPolling() {
+    stopPolling();
+    state.poll = setInterval(function () {
+      if (!state.token || document.hidden) return;
+      api('status/' + encodeURIComponent(state.token)).then(function (v) {
+        // NONE right after creating a charge is index lag: keep showing the charge.
+        if (v.status === 'NONE' && state.view) return;
+        render(v);
+      }).catch(function () {});
+    }, 3000);
+    if (!state.tick) state.tick = setInterval(countdown, 1000);
+  }
+
+  $('lookup-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    state.creds = { order: $('order').value.trim().replace(/^#/, ''), email: $('email').value.trim() };
+    $('lookup-btn').disabled = true;
+    show($('lookup-error'), false);
+    createCharge().then(function (v) { render(v); startPolling(); })
+      .catch(function (e) { $('lookup-error').textContent = e.message; show($('lookup-error'), true); })
+      .then(function () { $('lookup-btn').disabled = false; });
+  });
+
+  $('retry').addEventListener('click', function () {
+    $('retry').disabled = true;
+    createCharge().then(function (v) { render(v); startPolling(); })
+      .catch(function (e) { banner('err', 'No se pudo generar el cobro', e.message); })
+      .then(function () { $('retry').disabled = false; });
+  });
+
+  $('push-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    $('push-btn').disabled = true;
+    createCharge({ method: 'push', phone: $('phone').value })
+      .then(function (v) { render(v); startPolling(); })
+      .catch(function (e) { banner('err', 'No se pudo enviar el cobro', e.message); show($('state-banner'), true); })
+      .then(function () { $('push-btn').disabled = false; });
+  });
+
+  var m = /#t=([^&]+)/.exec(location.hash);
+  if (m) {
+    state.token = decodeURIComponent(m[1]);
+    api('status/' + encodeURIComponent(state.token)).then(function (v) { render(v); startPolling(); }).catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>

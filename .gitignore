@@ -1,0 +1,26 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# CDK
+cdk.out/
+cdk.context.json
+
+# Node / Shopify CLI
+node_modules/
+.shopify/
+dist/
+extensions/*/dist/
+
+# Submission values and filled docs (may contain jury credentials)
+entrega/valores.env
+entrega/final/
+# CDK outputs captured by scripts/deploy.sh
+cdk-outputs.json

@@ -1,0 +1,24 @@
+# Shopify CLI app configuration (single-merchant app, created in the Dev Dashboard
+# under the same organization as the store). Run `shopify app config link` to fill
+# client_id; never put the client secret here.
+client_id = "REEMPLAZA_CON_TU_CLIENT_ID"  # lo escribe `shopify app config link`
+name = "Conciliado"
+handle = "conciliado-shopify"
+# No embedded admin UI: the backend is the AWS stack. Shopify still requires a URL.
+application_url = "https://shopify.dev/apps/default-app-home"
+embedded = false
+
+[build]
+include_config_on_deploy = true
+
+[access_scopes]
+# read_orders: read the order total/state; write_orders: orderMarkAsPaid, tagsAdd,
+# orderUpdate (note) and orderCancel. Email lookup on /pay also needs protected
+# customer data access (email field) approved for the app.
+scopes = "read_orders,write_orders"
+
+[auth]
+redirect_urls = ["https://shopify.dev/apps/default-app-home/api/auth"]
+
+[webhooks]
+api_version = "2026-10"
