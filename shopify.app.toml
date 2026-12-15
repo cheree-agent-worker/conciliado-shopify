@@ -3,7 +3,7 @@
 # client_id; never put the client secret here.
 client_id = "REEMPLAZA_CON_TU_CLIENT_ID"  # lo escribe `shopify app config link`
 name = "Conciliado"
-handle = "conciliado-shopify"
+handle = "conciliado-codi"
 # No embedded admin UI: the backend is the AWS stack. Shopify still requires a URL.
 application_url = "https://shopify.dev/apps/default-app-home"
 embedded = false

@@ -4,6 +4,15 @@ Todos los cambios relevantes de este proyecto. El formato sigue [Keep a Changelo
 
 ## [Sin publicar]
 
+### Corregido
+
+- La extensión compila con Preact (`@preact/signals`, `tsconfig.json` con `jsxImportSource`).
+- El handle de la app ya no contiene "Shopify" (Shopify lo rechaza).
+
+### Agregado
+
+- Video de demostración y `scripts/simulate_payment_for_video.py` (solo para el video, marcado en pantalla).
+
 ## [0.1.0] - 2026-12-14
 
 Primera versión pública, entregada al Shopify Bounty del Hackatón México 2026.

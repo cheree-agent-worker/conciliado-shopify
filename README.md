@@ -85,7 +85,8 @@ La guía paso a paso (pey, app de Shopify, secretos, extensión y correo) está 
 |---|---|
 | Lógica de cobro, webhook, reconciliación y Shopify | ✅ 99 pruebas automatizadas |
 | Backend desplegado en AWS con webhook de pey configurado | ✅ 14 dic 2026 |
-| Extensión de la página de agradecimiento desplegada en una tienda | ⏳ Pendiente |
+| Extensión de la página de agradecimiento desplegada en la tienda de demostración | ✅ 15 dic 2026 |
+| Flujo completo en la tienda (QR real de pey → webhook firmado → pedido Pagado) | ✅ Con pago simulado en el video |
 | Primer pago real de punta a punta | ⏳ Pendiente |
 | Bloque en "Estado del pedido" (cuentas de cliente) | 🗺️ Hoja de ruta |
 
